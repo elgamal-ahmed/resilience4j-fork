@@ -81,11 +81,13 @@ public class TimeLimiterImpl implements TimeLimiter {
                         TimeUnit.MILLISECONDS);
 
             return future.whenComplete((result, throwable) -> {
+                // the stage is settled, so the pending timeout task is no longer needed
+                if (!timeoutFuture.isDone()) {
+                    timeoutFuture.cancel(false);
+                }
+
                 // complete
                 if (throwable == null) {
-                    if (!timeoutFuture.isDone()) {
-                        timeoutFuture.cancel(false);
-                    }
                     onSuccess();
                 }
 
